@@ -1,9 +1,12 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../portal/event_participant_portal_screen.dart';
+import '../../core/services/permission_resolution_service.dart';
 import '../../core/theme/glass_theme.dart';
 import '../../core/state/ground_flow_realtime_store.dart';
 import '../../core/models/universal_event_model.dart';
@@ -68,7 +71,10 @@ class _EventOperationsWorkspaceScreenState
     _scannerAnimCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
+    );
+    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) {
+      _scannerAnimCtrl.repeat(reverse: true);
+    }
     if (!_isDesktop) {
       _cameraController = MobileScannerController(
         detectionSpeed: DetectionSpeed.normal,
@@ -129,6 +135,93 @@ class _EventOperationsWorkspaceScreenState
       builder: (context, _) {
         final event = _getEventData();
         final lifecycle = _getLifecycleState(event);
+        final hasWorkspaceAccess = PermissionResolutionService()
+            .canAccessCreatorWorkspace(_store, widget.eventCode);
+
+        if (!hasWorkspaceAccess) {
+          return Scaffold(
+            backgroundColor: GlassTheme.black,
+            appBar: AppBar(
+              backgroundColor: const Color(0xFF0C0C10),
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                onPressed: () {
+                  if (widget.onBack != null) {
+                    widget.onBack!();
+                  } else {
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+              title: Text(
+                'Access Restricted • Attendee Context',
+                style: GoogleFonts.roboto(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white),
+              ),
+            ),
+            body: Center(
+              child: Container(
+                margin: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: GlassTheme.cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: GlassTheme.border),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline_rounded,
+                        size: 48, color: GlassTheme.accentSky),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Staff Operations Hub',
+                      style: GoogleFonts.roboto(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You are registered as an Attendee for ${widget.eventCode}. Internal operational tasks, budgets, and volunteer logs are restricted to event staff.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.roboto(
+                          fontSize: 13, color: GlassTheme.mutedSilver),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: GlassTheme.white,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: const Icon(Icons.badge_outlined, size: 18),
+                      label: const Text('Open Attendee Portal',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EventParticipantPortalScreen(
+                              eventCode: widget.eventCode,
+                              onBack: widget.onBack,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
 
         return Scaffold(
           backgroundColor: GlassTheme.black,

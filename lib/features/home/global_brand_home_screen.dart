@@ -6,6 +6,9 @@ import '../../core/services/firestore_service.dart';
 import '../../core/models/universal_event_model.dart';
 import '../events/universal_event_wizard_screen.dart';
 import '../workspace/event_operations_workspace_screen.dart';
+import '../../core/services/permission_resolution_service.dart';
+import '../portal/event_participant_portal_screen.dart';
+import '../attendance/groundflow_physical_scanner_dialog.dart';
 
 class GlobalBrandHomeScreen extends StatefulWidget {
   final VoidCallback onSignOut;
@@ -1637,12 +1640,23 @@ class _GlobalBrandHomeScreenState extends State<GlobalBrandHomeScreen> {
 
     void openEventDetails() {
       store.joinEvent(code);
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => EventOperationsWorkspaceScreen(eventCode: code),
-        ),
-      );
+      final canAccessWorkspace =
+          PermissionResolutionService().canAccessCreatorWorkspace(store, code);
+      if (canAccessWorkspace) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => EventOperationsWorkspaceScreen(eventCode: code),
+          ),
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => EventParticipantPortalScreen(eventCode: code),
+          ),
+        );
+      }
     }
 
     return Container(
@@ -1795,17 +1809,33 @@ class _GlobalBrandHomeScreenState extends State<GlobalBrandHomeScreen> {
   void _openEventWorkspace(String code) {
     final store = GroundFlowRealtimeStore();
     store.joinEvent(code);
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => EventOperationsWorkspaceScreen(eventCode: code),
-      ),
-    );
+    final canAccessWorkspace =
+        PermissionResolutionService().canAccessCreatorWorkspace(store, code);
+    if (canAccessWorkspace) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EventOperationsWorkspaceScreen(eventCode: code),
+        ),
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => EventParticipantPortalScreen(eventCode: code),
+        ),
+      );
+    }
   }
 
   void _openFastScanner(BuildContext context, GroundFlowRealtimeStore store) {
     if (store.events.isNotEmpty) {
-      _openEventWorkspace(store.events.first['code']);
+      showDialog(
+        context: context,
+        builder: (_) => GroundFlowPhysicalScannerDialog(
+          eventCode: store.events.first['code'] ?? 'GLOBAL',
+        ),
+      );
     } else {
       _showJoinEventDialog(context, store);
     }

@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isUserEmail(email) {
+      return isSignedIn() && request.auth.token.email.lower() == email.lower();
+    }
+
+    function isEventOwner(eventCode) {
+      return isSignedIn() && (
+        resource.data.createdBy.lower() == request.auth.token.email.lower() ||
+        request.resource.data.createdBy.lower() == request.auth.token.email.lower() ||
+        get(/databases/$(database)/documents/events/$(eventCode)).data.createdBy.lower() == request.auth.token.email.lower()
+      );
+    }
+
+    function isEventStaff(eventCode) {
+      return isSignedIn() && (
+        isEventOwner(eventCode) ||
+        exists(/databases/$(database)/documents/events/$(eventCode)/memberships/$(request.auth.uid))
+      );
+    }
+
+    // 1. User Profiles
+    match /users/{userEmail} {
+      allow read, write: if isUserEmail(userEmail);
+    }
+
+    // 2. Events Collection
+    match /events/{eventCode} {
+      // Public events can be read by anyone signed in; private drafts only by owner/staff
+      allow read: if isSignedIn() && (
+        resource.data.lifecycle == 'published' ||
+        resource.data.visibility == 'public' ||
+        isEventStaff(eventCode)
+      );
+      // Only authenticated users can create events; only owners can update/delete
+      allow create: if isSignedIn();
+      allow update, delete: if isEventOwner(eventCode);
+
+      // 3. Event Memberships (Event-Scoped RBAC & ABAC)
+      match /memberships/{membershipId} {
+        // Users can read their own membership; staff/owners can read all memberships
+        allow read: if isSignedIn() && (
+          resource.data.userId == request.auth.uid ||
+          resource.data.userEmail.lower() == request.auth.token.email.lower() ||
+          isEventStaff(eventCode)
+        );
+        // Only event owners/administrators can grant, revoke, or alter memberships
+        allow create, update, delete: if isEventOwner(eventCode);
+      }
+
+      // 4. Participants & Registrations
+      match /participants/{participantId} {
+        // Attendees can read and update their own registration data only
+        allow read: if isSignedIn() && (
+          resource.data.email.lower() == request.auth.token.email.lower() ||
+          isEventStaff(eventCode)
+        );
+        allow create: if isSignedIn();
+        allow update: if isSignedIn() && (
+          resource.data.email.lower() == request.auth.token.email.lower() ||
+          isEventStaff(eventCode)
+        );
+        allow delete: if isEventOwner(eventCode);
+      }
+
+      // 5. Tasks & Shoots (Operational Internal Data - Forbidden to Attendees)
+      match /tasks/{taskId} {
+        allow read, write: if isEventStaff(eventCode);
+      }
+
+      // 6. Stage Approvals (Multi-Tier Governance - Forbidden to Attendees)
+      match /approvals/{approvalId} {
+        allow read, write: if isEventStaff(eventCode);
+      }
+
+      // 7. Venue & Gear Resources (Internal Operational Data)
+      match /resources/{resourceId} {
+        allow read, write: if isEventStaff(eventCode);
+      }
+
+      // 8. Financials & Expenses (Internal Operational Data)
+      match /expenses/{expenseId} {
+        allow read, write: if isEventOwner(eventCode);
+      }
+
+      // 9. Incidents & Emergency Alerts
+      match /incidents/{incidentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow update, delete: if isEventStaff(eventCode);
+      }
+
+      // 10. Sessions & Schedule (Public Schedule readable by all; writable by staff)
+      match /sessions/{sessionId} {
+        allow read: if isSignedIn();
+        allow write: if isEventStaff(eventCode);
+      }
+
+      // 11. Announcements & Broadcasts
+      match /announcements/{announcementId} {
+        allow read: if isSignedIn();
+        allow write: if isEventStaff(eventCode);
+      }
+
+      // 12. Digital Pass Confirmations & Emails (Sensitive Creator & Attendee Records)
+      match /email_confirmations/{emailId} {
+        allow read: if isEventStaff(eventCode);
+        allow write: if isEventStaff(eventCode);
+      }
+
+      match /participant_welcome_emails/{emailId} {
+        allow read: if isSignedIn() && (
+          resource.data.recipientEmail.lower() == request.auth.token.email.lower() ||
+          isEventStaff(eventCode)
+        );
+        allow write: if isEventStaff(eventCode);
+      }
+
+      match /reminders/{reminderId} {
+        allow read, write: if isEventStaff(eventCode);
+      }
+
+      // 13. Email Automation Jobs & Execution Logs
+      match /email_jobs/{jobId} {
+        allow read, write: if isEventOwner(eventCode);
+      }
+
+      // 14. Turnstile Attendance & Gate Check-in Records (Atomic Check-in Log)
+      match /attendance/{attendanceId} {
+        allow read: if isEventStaff(eventCode);
+        allow create: if isEventStaff(eventCode);
+        allow update, delete: if isEventOwner(eventCode);
+      }
+
+      // 15. Invitation Links
+      match /invitation_links/{linkId} {
+        allow read: if isSignedIn();
+        allow write: if isEventStaff(eventCode);
+      }
+
+      // 16. Dynamic Custom Registration Fields
+      match /custom_fields/{fieldId} {
+        allow read: if isSignedIn();
+        allow write: if isEventStaff(eventCode);
+      }
+
+      // 17. Live Control Room Messages
+      match /messages/{messageId} {
+        allow read, create: if isSignedIn();
+        allow update, delete: if isEventStaff(eventCode);
+      }
+    }
+
+    // 18. Mail Collection (Firebase Email Extension / Backend Queue)
+    match /mail/{mailId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // 19. System Diagnostics
+    match /_diagnostic/{docId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}

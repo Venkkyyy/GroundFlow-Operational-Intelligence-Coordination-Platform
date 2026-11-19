@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Public avatars and assets
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Event Media, Badges, and Assets
+    match /events/{eventCode}/{allPaths=**} {
+      // Event banners and public branding can be read by anyone signed in
+      allow read: if isSignedIn();
+      // Only authenticated users can upload event documentation or passes
+      allow write: if isSignedIn();
+    }
+
+    // User Uploaded Proofs & Documents
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}
