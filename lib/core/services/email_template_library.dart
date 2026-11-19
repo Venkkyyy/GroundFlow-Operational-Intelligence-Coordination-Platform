@@ -89,7 +89,7 @@ class EmailTemplateLibrary {
   // 1. EVENT INVITATION TEMPLATE
   // ===========================================================================
   static FormattedEmailContent getEventInvitation(Map<String, String> data) {
-    final subject = '[GroundFlow] Exclusive VIP Invitation: {{event_name}} ({{event_date}})';
+    const subject = '[GroundFlow] Exclusive VIP Invitation: {{event_name}} ({{event_date}})';
     final html = _wrapContainer(
       title: 'Event Invitation',
       badgeText: 'OFFICIAL INVITATION',
@@ -123,7 +123,7 @@ class EmailTemplateLibrary {
       footerText: 'If you have questions, reach out to {{support_email}}.',
     );
 
-    final plainText = '''
+    const plainText = '''
 ================================================================================
 OFFICIAL EVENT INVITATION: {{event_name}}
 ================================================================================
@@ -152,7 +152,7 @@ Questions? Contact: {{support_email}}
   // 2. REGISTRATION CONFIRMATION TEMPLATE
   // ===========================================================================
   static FormattedEmailContent getRegistrationConfirmation(Map<String, String> data) {
-    final subject = '[GroundFlow] Registration Confirmed: {{event_name}} (Ref: {{registration_id}})';
+    const subject = '[GroundFlow] Registration Confirmed: {{event_name}} (Ref: {{registration_id}})';
     final html = _wrapContainer(
       title: 'Registration Confirmed',
       badgeText: 'REGISTRATION VERIFIED',
@@ -185,7 +185,7 @@ Questions? Contact: {{support_email}}
       footerText: 'Your digital turnstile QR pass is now active on your GroundFlow account.',
     );
 
-    final plainText = '''
+    const plainText = '''
 ================================================================================
 GROUNDFLOW REGISTRATION CONFIRMATION
 ================================================================================
@@ -213,7 +213,7 @@ Open your GroundFlow Attendee Portal to view your digital QR pass:
   // 3. REGISTRATION APPROVAL TEMPLATE
   // ===========================================================================
   static FormattedEmailContent getRegistrationApproval(Map<String, String> data) {
-    final subject = '[GroundFlow] Clearance Approved: Your pass for {{event_name}} is Ready';
+    const subject = '[GroundFlow] Clearance Approved: Your pass for {{event_name}} is Ready';
     final html = _wrapContainer(
       title: 'Registration Approved',
       badgeText: 'SECURITY CLEARED',
@@ -237,7 +237,7 @@ Open your GroundFlow Attendee Portal to view your digital QR pass:
       footerText: 'Please have this pass ready upon arrival at gate turnstiles.',
     );
 
-    final plainText = '''
+    const plainText = '''
 ================================================================================
 GROUNDFLOW REGISTRATION APPROVAL
 ================================================================================
@@ -263,7 +263,7 @@ Access your badge: {{event_link}}
   // 4. REGISTRATION REJECTION / CAPACITY NOTICE
   // ===========================================================================
   static FormattedEmailContent getRegistrationRejection(Map<String, String> data) {
-    final subject = '[GroundFlow] Update Regarding Your Registration for {{event_name}}';
+    const subject = '[GroundFlow] Update Regarding Your Registration for {{event_name}}';
     final html = _wrapContainer(
       title: 'Registration Notice',
       badgeText: 'STATUS UPDATE',
@@ -282,7 +282,7 @@ Access your badge: {{event_link}}
       footerText: 'Contact {{support_email}} for inquiries regarding future sessions.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Hello {{attendee_name}},
 
 Thank you for your interest in {{event_name}}. Due to capacity limits, we cannot confirm your seat at this time.
@@ -302,7 +302,7 @@ Support: {{support_email}}
   // 5. DIGITAL PASS DELIVERY TEMPLATE
   // ===========================================================================
   static FormattedEmailContent getDigitalPassDelivery(Map<String, String> data) {
-    final subject = '[GroundFlow] Your Official Digital Gate Pass for {{event_name}}';
+    const subject = '[GroundFlow] Your Official Digital Gate Pass for {{event_name}}';
     final html = _wrapContainer(
       title: 'Digital Gate Pass',
       badgeText: 'TURNSTILE ACCESS PASS',
@@ -330,7 +330,7 @@ Support: {{support_email}}
       footerText: 'This pass is non-transferable and tied to {{attendee_name}}.',
     );
 
-    final plainText = '''
+    const plainText = '''
 ================================================================================
 GROUNDFLOW DIGITAL GATE PASS
 ================================================================================
@@ -415,7 +415,7 @@ View in GroundFlow: {{event_link}}
   // 7. SCHEDULE CHANGE NOTIFICATION
   // ===========================================================================
   static FormattedEmailContent getScheduleChange(Map<String, String> data) {
-    final subject = '[GroundFlow Alert] Important Schedule Change: {{event_name}}';
+    const subject = '[GroundFlow Alert] Important Schedule Change: {{event_name}}';
     final html = _wrapContainer(
       title: 'Schedule Change',
       badgeText: 'SCHEDULE UPDATED',
@@ -438,7 +438,7 @@ View in GroundFlow: {{event_link}}
       footerText: 'All your session bookings have been adjusted automatically.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Schedule Update for {{event_name}}:
 New Time: {{event_date}} • {{event_time}}
 Venue: {{event_venue}}
@@ -456,7 +456,7 @@ Details: {{event_link}}
   // 8. VENUE CHANGE NOTIFICATION
   // ===========================================================================
   static FormattedEmailContent getVenueChange(Map<String, String> data) {
-    final subject = '[GroundFlow Alert] Venue Relocation: {{event_name}}';
+    const subject = '[GroundFlow Alert] Venue Relocation: {{event_name}}';
     final html = _wrapContainer(
       title: 'Venue Relocation',
       badgeText: 'VENUE RELOCATED',
@@ -480,7 +480,7 @@ Details: {{event_link}}
       footerText: 'Please arrive at the new venue on {{event_date}}.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Venue Change Notice for {{event_name}}:
 New Location: {{event_venue}}
 Date: {{event_date}} • {{event_time}}
@@ -498,7 +498,7 @@ Details: {{event_link}}
   // 9. EVENT CANCELLATION NOTIFICATION
   // ===========================================================================
   static FormattedEmailContent getEventCancellation(Map<String, String> data) {
-    final subject = '[GroundFlow Notice] Event Cancellation: {{event_name}}';
+    const subject = '[GroundFlow Notice] Event Cancellation: {{event_name}}';
     final html = _wrapContainer(
       title: 'Event Cancelled',
       badgeText: 'EVENT CANCELLED',
@@ -516,7 +516,7 @@ Details: {{event_link}}
       footerText: 'For further inquiries, contact {{support_email}}.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Notice: {{event_name}} has been cancelled.
 For questions, contact {{support_email}}.
 ''';
@@ -532,7 +532,7 @@ For questions, contact {{support_email}}.
   // 10. SESSION REMINDER
   // ===========================================================================
   static FormattedEmailContent getSessionReminder(Map<String, String> data) {
-    final subject = '[GroundFlow] Starting Soon: Your Session at {{event_name}}';
+    const subject = '[GroundFlow] Starting Soon: Your Session at {{event_name}}';
     final html = _wrapContainer(
       title: 'Session Starting',
       badgeText: 'STARTING SOON',
@@ -546,7 +546,7 @@ For questions, contact {{support_email}}.
       footerText: 'Present your pass at the hall entrance.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Session Starting Soon:
 Event: {{event_name}}
 Venue: {{event_venue}}
@@ -564,7 +564,7 @@ Pass: {{registration_id}}
   // 11. THANK-YOU EMAIL
   // ===========================================================================
   static FormattedEmailContent getThankYou(Map<String, String> data) {
-    final subject = 'Thank You for Attending {{event_name}}!';
+    const subject = 'Thank You for Attending {{event_name}}!';
     final html = _wrapContainer(
       title: 'Thank You',
       badgeText: 'EVENT COMPLETED',
@@ -579,7 +579,7 @@ Pass: {{registration_id}}
       footerText: 'Hosted on GroundFlow Event Operations Engine.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Thank you for attending {{event_name}}, {{attendee_name}}!
 ''';
 
@@ -594,7 +594,7 @@ Thank you for attending {{event_name}}, {{attendee_name}}!
   // 12. FEEDBACK REQUEST
   // ===========================================================================
   static FormattedEmailContent getFeedbackRequest(Map<String, String> data) {
-    final subject = '[Feedback] How was your experience at {{event_name}}?';
+    const subject = '[Feedback] How was your experience at {{event_name}}?';
     final html = _wrapContainer(
       title: 'Event Feedback',
       badgeText: 'YOUR OPINION MATTERS',
@@ -612,7 +612,7 @@ Thank you for attending {{event_name}}, {{attendee_name}}!
       footerText: 'Your answers are anonymous and help shape our next summit.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Share feedback for {{event_name}}: {{event_link}}
 ''';
 
@@ -627,7 +627,7 @@ Share feedback for {{event_name}}: {{event_link}}
   // 13. STAFF INVITATION
   // ===========================================================================
   static FormattedEmailContent getStaffInvitation(Map<String, String> data) {
-    final subject = '[GroundFlow Ops] Official Staff Assignment: {{event_name}}';
+    const subject = '[GroundFlow Ops] Official Staff Assignment: {{event_name}}';
     final html = _wrapContainer(
       title: 'Staff Assignment',
       badgeText: 'OPERATIONS STAFF',
@@ -645,7 +645,7 @@ Share feedback for {{event_name}}: {{event_link}}
       footerText: 'Internal Operations Use Only • Confidential',
     );
 
-    final plainText = '''
+    const plainText = '''
 GroundFlow Staff Clearance for {{event_name}}:
 Log in to your workspace: {{event_link}}
 ''';
@@ -661,7 +661,7 @@ Log in to your workspace: {{event_link}}
   // 14. VOLUNTEER INVITATION
   // ===========================================================================
   static FormattedEmailContent getVolunteerInvitation(Map<String, String> data) {
-    final subject = '[GroundFlow Squad] Field Volunteer Assignment: {{event_name}}';
+    const subject = '[GroundFlow Squad] Field Volunteer Assignment: {{event_name}}';
     final html = _wrapContainer(
       title: 'Volunteer Assignment',
       badgeText: 'FIELD SQUAD',
@@ -679,7 +679,7 @@ Log in to your workspace: {{event_link}}
       footerText: 'Coordinate with your Department Head on GroundFlow channels.',
     );
 
-    final plainText = '''
+    const plainText = '''
 Volunteer Assignment for {{event_name}}:
 Roster & Duties: {{event_link}}
 ''';
@@ -695,7 +695,7 @@ Roster & Duties: {{event_link}}
   // 15. TASK ASSIGNMENT NOTIFICATION
   // ===========================================================================
   static FormattedEmailContent getTaskAssignment(Map<String, String> data) {
-    final subject = '[GroundFlow Task] New Operational Duty Assigned: {{event_name}}';
+    const subject = '[GroundFlow Task] New Operational Duty Assigned: {{event_name}}';
     final html = _wrapContainer(
       title: 'Task Assigned',
       badgeText: 'TASK ASSIGNED',
@@ -712,7 +712,7 @@ Roster & Duties: {{event_link}}
       footerText: 'GroundFlow Live Operations Task Tracker',
     );
 
-    final plainText = '''
+    const plainText = '''
 New Task Assigned for {{event_name}}:
 View details: {{event_link}}
 ''';
@@ -728,7 +728,7 @@ View details: {{event_link}}
   // 16. APPROVAL NOTIFICATION
   // ===========================================================================
   static FormattedEmailContent getApprovalNotification(Map<String, String> data) {
-    final subject = '[GroundFlow Approval] Action Required: Budget or Stage Sign-off for {{event_name}}';
+    const subject = '[GroundFlow Approval] Action Required: Budget or Stage Sign-off for {{event_name}}';
     final html = _wrapContainer(
       title: 'Approval Required',
       badgeText: 'ACTION REQUIRED',
@@ -746,7 +746,7 @@ View details: {{event_link}}
       footerText: 'Multi-Tier Governance Protocol • GroundFlow',
     );
 
-    final plainText = '''
+    const plainText = '''
 Approval Required for {{event_name}}:
 Review in workspace: {{event_link}}
 ''';

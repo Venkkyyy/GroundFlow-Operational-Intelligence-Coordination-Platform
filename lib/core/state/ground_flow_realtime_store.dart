@@ -354,8 +354,9 @@ class GroundFlowRealtimeStore extends ChangeNotifier {
     if (event == null) return false;
     final ownerEmail =
         event['createdBy']?.toString().toLowerCase().trim() ?? '';
-    if (_userEmail.isNotEmpty && ownerEmail == _userEmail.toLowerCase().trim())
+    if (_userEmail.isNotEmpty && ownerEmail == _userEmail.toLowerCase().trim()) {
       return true;
+    }
 
     final delegates = (event['emailAutomationDelegates'] as List<dynamic>?)
             ?.map((e) => e.toString().toLowerCase().trim())
